@@ -1,6 +1,16 @@
 spring:
   application:
     name: payment-api
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: payment
+  flyway:
+    schemas: payment
+    default-schema: payment
 
 server:
   port: 8081

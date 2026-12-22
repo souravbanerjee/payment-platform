@@ -1,5 +1,11 @@
 # Local development settings (used with the "local" Spring profile).
-# PostgreSQL and Kafka connection settings are added here in week 2-4.
+# Kafka connection settings are added here later.
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5433/payments
+    username: payments
+    password: payments
+
 logging:
   level:
     com.sourav.payments: DEBUG
