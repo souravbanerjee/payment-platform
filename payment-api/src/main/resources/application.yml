@@ -1,6 +1,12 @@
 spring:
   application:
     name: payment-api
+  mvc:
+    apiversion:
+      # Version is taken from the 2nd path segment: /api/{version}/... (index 1)
+      use:
+        path-segment: 1
+      supported: 1
   jpa:
     open-in-view: false
     hibernate:

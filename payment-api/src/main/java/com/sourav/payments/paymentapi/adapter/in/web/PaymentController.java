@@ -14,12 +14,12 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.util.UUID;
-
-import static com.sourav.payments.paymentapi.adapter.in.web.WebConstants.ID_PATH;
-import static com.sourav.payments.paymentapi.adapter.in.web.WebConstants.PAYMENTS_PATH;
-
+/**
+ * Payments REST API, version 1. The version comes from the path ({@code /api/v1/payments})
+ * and is resolved by Spring's built-in API versioning (see {@code spring.mvc.apiversion} in application.yml).
+ */
 @RestController
-@RequestMapping(PAYMENTS_PATH)
+@RequestMapping("/api/{version}/payments")
 class PaymentController {
 
     private final PaymentService paymentService;
@@ -29,17 +29,17 @@ class PaymentController {
     }
 
     /** Creates a payment and returns 201 with a Location header pointing to it. */
-    @PostMapping
+    @PostMapping(version = "1")
     ResponseEntity<PaymentResponse> create(@Valid @RequestBody CreatePaymentRequest request) {
         var payment = paymentService.createPayment(new CreatePaymentCommand(
                 request.amount(), request.currency(), request.debtorAccount(), request.creditorAccount()));
         var body = PaymentResponse.from(payment);
         var location = ServletUriComponentsBuilder.fromCurrentRequest()
-                .path(ID_PATH).buildAndExpand(body.id()).toUri();
+                .path("/{id}").buildAndExpand(body.id()).toUri();
         return ResponseEntity.created(location).body(body);
     }
 
-    @GetMapping(ID_PATH)
+    @GetMapping(path = "/{id}", version = "1")
     PaymentResponse get(@PathVariable UUID id) {
         return PaymentResponse.from(paymentService.getPayment(new PaymentId(id)));
     }

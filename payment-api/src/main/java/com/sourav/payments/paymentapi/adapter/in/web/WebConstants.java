@@ -1,10 +1,7 @@
 package com.sourav.payments.paymentapi.adapter.in.web;
 
-/** Paths, validation limits and error titles of the REST API. */
+/** Validation limits and error titles of the REST API. */
 final class WebConstants {
-
-    static final String PAYMENTS_PATH = "/payments";
-    static final String ID_PATH = "/{id}";
 
     static final int AMOUNT_INTEGER_DIGITS = 15;
     static final int AMOUNT_FRACTION_DIGITS = 4;

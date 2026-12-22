@@ -48,7 +48,7 @@ class PaymentControllerTest {
         var response = post(VALID_BODY);
 
         assertThat(response).hasStatus(HttpStatus.CREATED)
-                .hasHeader(HttpHeaders.LOCATION, BASE_URL + PAYMENTS_PATH + PATH_SEPARATOR + payment.id());
+                .hasHeader(HttpHeaders.LOCATION, BASE_URL + PAYMENTS_V1 + PATH_SEPARATOR + payment.id());
         assertThat(response).bodyJson().extractingPath(JSON_ID).isEqualTo(payment.id().toString());
         assertThat(response).bodyJson().extractingPath(JSON_STATUS).isEqualTo(PaymentStatus.PENDING.name());
         assertThat(response).bodyJson().extractingPath(JSON_CURRENCY).isEqualTo(EUR);
@@ -87,7 +87,7 @@ class PaymentControllerTest {
     void getReturnsPayment() {
         given(paymentService.getPayment(payment.id())).willReturn(payment);
 
-        var response = mvc.get().uri(PAYMENTS_PATH + ID_PATH, payment.id().value()).exchange();
+        var response = mvc.get().uri(PAYMENT_BY_ID_V1, payment.id().value()).exchange();
 
         assertThat(response).hasStatusOk();
         assertThat(response).bodyJson().extractingPath(JSON_DEBTOR_ACCOUNT).isEqualTo(DEBTOR_ACCOUNT);
@@ -98,7 +98,7 @@ class PaymentControllerTest {
         var id = PaymentId.newId();
         given(paymentService.getPayment(id)).willThrow(new PaymentNotFoundException(id));
 
-        var response = mvc.get().uri(PAYMENTS_PATH + ID_PATH, id.value()).exchange();
+        var response = mvc.get().uri(PAYMENT_BY_ID_V1, id.value()).exchange();
 
         assertThat(response).hasStatus(HttpStatus.NOT_FOUND)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON);
@@ -107,11 +107,22 @@ class PaymentControllerTest {
 
     @Test
     void invalidIdIs400() {
-        assertThat(mvc.get().uri(PAYMENTS_PATH + ID_PATH, INVALID_ID)).hasStatus(HttpStatus.BAD_REQUEST);
+        assertThat(mvc.get().uri(PAYMENT_BY_ID_V1, INVALID_ID)).hasStatus(HttpStatus.BAD_REQUEST);
+    }
+
+    @Test
+    void unsupportedApiVersionIs400() {
+        var response = mvc.post().uri(PAYMENTS_UNSUPPORTED_VERSION)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(VALID_BODY)
+                .exchange();
+
+        assertThat(response).hasStatus(HttpStatus.BAD_REQUEST);
+        then(paymentService).should(never()).createPayment(any());
     }
 
     private MvcTestResult post(String body) {
-        return mvc.post().uri(PAYMENTS_PATH)
+        return mvc.post().uri(PAYMENTS_V1)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(body)
                 .exchange();

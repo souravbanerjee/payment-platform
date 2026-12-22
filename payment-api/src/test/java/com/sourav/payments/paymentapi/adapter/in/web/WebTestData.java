@@ -13,6 +13,9 @@ final class WebTestData {
     static final Instant T0 = Instant.parse("2026-12-22T10:00:00Z");
 
     static final String BASE_URL = "http://localhost";
+    static final String PAYMENTS_V1 = "/api/v1/payments";
+    static final String PAYMENT_BY_ID_V1 = "/api/v1/payments/{id}";
+    static final String PAYMENTS_UNSUPPORTED_VERSION = "/api/v2/payments";
     static final String PATH_SEPARATOR = "/";
     static final String INVALID_ID = "not-a-uuid";
 
