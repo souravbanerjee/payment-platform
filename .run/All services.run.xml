@@ -1,0 +1,9 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="All services" type="CompoundRunConfigurationType">
+    <toRun name="payment-api (Application)" type="Application" />
+    <toRun name="fraud-check (Application)" type="Application" />
+    <toRun name="ledger (Application)" type="Application" />
+    <toRun name="notification (Application)" type="Application" />
+    <method v="2" />
+  </configuration>
+</component>

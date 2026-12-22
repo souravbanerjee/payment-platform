@@ -1,0 +1,5 @@
+# Local development settings (used with the "local" Spring profile).
+# PostgreSQL and Kafka connection settings are added here in week 2-4.
+logging:
+  level:
+    com.sourav.payments: DEBUG
