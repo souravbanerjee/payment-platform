@@ -25,7 +25,7 @@ Then start any service from your IDE and check `http://localhost:8081/actuator/h
 ## Milestones
 
 - [x] Week 1 — project skeleton, Docker Compose
-- [ ] Week 2 — payment-api domain and REST
+- [x] Week 2 — payment-api domain and REST
 - [ ] Weeks 3–4 — outbox, Kafka, fraud-check
 - [ ] Weeks 5–6 — ledger, Testcontainers, CI
 - [ ] Weeks 7–8 — retries, metrics, Kubernetes
