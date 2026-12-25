@@ -1,5 +1,6 @@
 package com.sourav.payments.paymentapi.application;
 
+import com.sourav.payments.paymentapi.application.port.out.DuplicateIdempotencyKeyException;
 import com.sourav.payments.paymentapi.application.port.out.PaymentRepository;
 import com.sourav.payments.paymentapi.domain.Money;
 import com.sourav.payments.paymentapi.domain.Payment;
@@ -12,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 
+import static com.sourav.payments.paymentapi.application.ApplicationConstants.LOG_PAYMENT_ALREADY_EXISTS;
 import static com.sourav.payments.paymentapi.application.ApplicationConstants.LOG_PAYMENT_CREATED;
 
 /** Use cases of the payment API: create a payment and look it up. */
@@ -26,13 +28,42 @@ public class PaymentService {
         this.payments = payments;
     }
 
-    @Transactional
-    public Payment createPayment(CreatePaymentCommand command) {
+    /**
+     * Creates a payment, or returns the original one if the idempotency key was already used.
+     *
+     * <p>Not {@code @Transactional} on purpose: each repository call runs in its own transaction.
+     * If the insert fails on a duplicate key, PostgreSQL aborts that transaction, so the original
+     * payment has to be read in a new one.
+     *
+     * @throws IdempotencyKeyReusedException if the original payment has different details
+     */
+    public CreatePaymentResult createPayment(CreatePaymentCommand command) {
         Money money = Money.of(command.amount(), command.currency());
-        Payment payment = Payment.create(money, command.debtorAccount(), command.creditorAccount(), now());
-        payments.save(payment);
+        Payment payment = Payment.create(command.idempotencyKey(), money,
+                command.debtorAccount(), command.creditorAccount(), now());
+
+        var existing = payments.findByIdempotencyKey(command.idempotencyKey());
+        if (existing.isPresent()) {
+            return originalPayment(existing.get(), payment);
+        }
+
+        try {
+            payments.save(payment);
+        } catch (DuplicateIdempotencyKeyException e) {
+            // Another request with the same key was stored after the lookup above.
+            var original = payments.findByIdempotencyKey(command.idempotencyKey()).orElseThrow(() -> e);
+            return originalPayment(original, payment);
+        }
         log.info(LOG_PAYMENT_CREATED, payment.id(), money.amount(), money.currency());
-        return payment;
+        return new CreatePaymentResult(payment, true);
+    }
+
+    private static CreatePaymentResult originalPayment(Payment original, Payment requested) {
+        if (!original.hasSameDetailsAs(requested)) {
+            throw new IdempotencyKeyReusedException();
+        }
+        log.info(LOG_PAYMENT_ALREADY_EXISTS, original.id());
+        return new CreatePaymentResult(original, false);
     }
 
     @Transactional(readOnly = true)

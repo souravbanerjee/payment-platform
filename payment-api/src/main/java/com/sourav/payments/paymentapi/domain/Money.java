@@ -1,6 +1,12 @@
 package com.sourav.payments.paymentapi.domain;
 
-import static com.sourav.payments.paymentapi.domain.DomainConstants.*;
+import static com.sourav.payments.paymentapi.domain.DomainConstants.FIELD_AMOUNT;
+import static com.sourav.payments.paymentapi.domain.DomainConstants.FIELD_CURRENCY;
+import static com.sourav.payments.paymentapi.domain.DomainConstants.FIELD_CURRENCY_CODE;
+import static com.sourav.payments.paymentapi.domain.DomainConstants.MSG_AMOUNT_NOT_POSITIVE;
+import static com.sourav.payments.paymentapi.domain.DomainConstants.MSG_CURRENCY_NOT_SUPPORTED;
+import static com.sourav.payments.paymentapi.domain.DomainConstants.MSG_TOO_MANY_DECIMALS;
+import static com.sourav.payments.paymentapi.domain.DomainConstants.MSG_UNKNOWN_CURRENCY;
 
 import java.math.BigDecimal;
 import java.util.Currency;

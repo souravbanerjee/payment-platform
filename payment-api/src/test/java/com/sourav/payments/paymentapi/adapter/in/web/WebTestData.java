@@ -10,6 +10,10 @@ final class WebTestData {
     static final String DEBTOR_ACCOUNT = "DE001";
     static final String CREDITOR_ACCOUNT = "DE002";
     static final String UNKNOWN_CURRENCY = "ABC";
+    static final String IDEMPOTENCY_KEY = "6f1c2a9e-4b7d-4e55-9a0b-3d2f8c1e7a64";
+    static final String BLANK_KEY = " ";
+    static final String KEY_WITH_SPACE = "key 1";
+    static final String KEY_WITH_COMMA = "key-1,key-2";
     static final Instant T0 = Instant.parse("2026-12-22T10:00:00Z");
 
     static final String BASE_URL = "http://localhost";

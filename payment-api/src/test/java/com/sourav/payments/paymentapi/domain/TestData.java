@@ -24,8 +24,16 @@ final class TestData {
 
     static final String DEBTOR_ACCOUNT = "DE001";
     static final String CREDITOR_ACCOUNT = "DE002";
+    static final String OTHER_ACCOUNT = "DE003";
     static final String EMPTY = "";
     static final String BLANK = " ";
+
+    static final String KEY_UUID = "6f1c2a9e-4b7d-4e55-9a0b-3d2f8c1e7a64";
+    static final String KEY_FIRST_AND_LAST_VISIBLE_ASCII = "!~";
+    static final String KEY_WITH_SPACE = "key 1";
+    static final String KEY_WITH_TRAILING_SPACE = "key-1 ";
+    static final String KEY_WITH_NEWLINE = "key-1\n";
+    static final String KEY_NOT_ASCII = "schl\u00fcssel-1";
 
     static final Instant T0 = Instant.parse("2026-12-22T10:00:00Z");
     static final Instant T1 = T0.plusSeconds(5);

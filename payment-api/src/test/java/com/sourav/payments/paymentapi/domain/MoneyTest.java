@@ -6,8 +6,25 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 import java.math.BigDecimal;
 
-import static com.sourav.payments.paymentapi.domain.DomainConstants.*;
-import static com.sourav.payments.paymentapi.domain.TestData.*;
+import static com.sourav.payments.paymentapi.domain.DomainConstants.MSG_AMOUNT_NOT_POSITIVE;
+import static com.sourav.payments.paymentapi.domain.DomainConstants.MSG_CURRENCY_NOT_SUPPORTED;
+import static com.sourav.payments.paymentapi.domain.DomainConstants.MSG_TOO_MANY_DECIMALS;
+import static com.sourav.payments.paymentapi.domain.DomainConstants.MSG_UNKNOWN_CURRENCY;
+import static com.sourav.payments.paymentapi.domain.TestData.AMOUNT_100;
+import static com.sourav.payments.paymentapi.domain.TestData.AMOUNT_100_0000;
+import static com.sourav.payments.paymentapi.domain.TestData.AMOUNT_10_5;
+import static com.sourav.payments.paymentapi.domain.TestData.AMOUNT_10_50;
+import static com.sourav.payments.paymentapi.domain.TestData.AMOUNT_10_5000;
+import static com.sourav.payments.paymentapi.domain.TestData.AMOUNT_TOO_PRECISE_EUR;
+import static com.sourav.payments.paymentapi.domain.TestData.AMOUNT_TOO_PRECISE_JPY;
+import static com.sourav.payments.paymentapi.domain.TestData.EUR;
+import static com.sourav.payments.paymentapi.domain.TestData.EUR_DECIMALS;
+import static com.sourav.payments.paymentapi.domain.TestData.JPY;
+import static com.sourav.payments.paymentapi.domain.TestData.MINUS_ONE;
+import static com.sourav.payments.paymentapi.domain.TestData.MINUS_ONE_CENT;
+import static com.sourav.payments.paymentapi.domain.TestData.NON_MONETARY_CURRENCY;
+import static com.sourav.payments.paymentapi.domain.TestData.UNKNOWN_CURRENCY;
+import static com.sourav.payments.paymentapi.domain.TestData.ZERO;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 

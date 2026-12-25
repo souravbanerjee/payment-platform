@@ -22,6 +22,21 @@ mvn clean verify              # build and test all modules
 
 Then start any service from your IDE and check `http://localhost:8081/actuator/health`.
 
+## Idempotent payments
+
+`POST /api/v1/payments` requires an `Idempotency-Key` header, so a client can safely retry a request.
+The key is 1–255 visible ASCII characters without spaces. It is case-sensitive and never trimmed by the API.
+
+| Request | Response |
+|---|---|
+| New key | `201` with the new payment |
+| Same key, same amount, currency, debtor and creditor | `200` with the current state of the original payment |
+| Same key, different details | `422` |
+| Key missing, invalid or sent in more than one header | `400` |
+
+Both `201` and `200` include a `Location` header. Errors are returned as Problem Details.
+If identical requests arrive at the same moment, only one payment is created and every caller gets it.
+
 ## Milestones
 
 - [x] Week 1 — project skeleton, Docker Compose
