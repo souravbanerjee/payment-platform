@@ -1,6 +1,17 @@
 package com.sourav.payments.paymentapi.domain;
 
-import static com.sourav.payments.paymentapi.domain.DomainConstants.*;
+import static com.sourav.payments.paymentapi.domain.DomainConstants.FIELD_CREATED_AT;
+import static com.sourav.payments.paymentapi.domain.DomainConstants.FIELD_CREDITOR_ACCOUNT;
+import static com.sourav.payments.paymentapi.domain.DomainConstants.FIELD_DEBTOR_ACCOUNT;
+import static com.sourav.payments.paymentapi.domain.DomainConstants.FIELD_ID;
+import static com.sourav.payments.paymentapi.domain.DomainConstants.FIELD_IDEMPOTENCY_KEY;
+import static com.sourav.payments.paymentapi.domain.DomainConstants.FIELD_MONEY;
+import static com.sourav.payments.paymentapi.domain.DomainConstants.FIELD_NOW;
+import static com.sourav.payments.paymentapi.domain.DomainConstants.FIELD_STATUS;
+import static com.sourav.payments.paymentapi.domain.DomainConstants.FIELD_UPDATED_AT;
+import static com.sourav.payments.paymentapi.domain.DomainConstants.MSG_ILLEGAL_STATUS_TRANSITION;
+import static com.sourav.payments.paymentapi.domain.DomainConstants.MSG_MUST_NOT_BE_BLANK;
+import static com.sourav.payments.paymentapi.domain.DomainConstants.MSG_SAME_DEBTOR_AND_CREDITOR;
 
 import java.time.Instant;
 import java.util.Objects;
@@ -9,6 +20,7 @@ import java.util.Objects;
 public final class Payment {
 
     private final PaymentId id;
+    private final IdempotencyKey idempotencyKey;
     private final Money money;
     private final String debtorAccount;
     private final String creditorAccount;
@@ -16,9 +28,10 @@ public final class Payment {
     private PaymentStatus status;
     private Instant updatedAt;
 
-    private Payment(PaymentId id, Money money, String debtorAccount,
+    private Payment(PaymentId id, IdempotencyKey idempotencyKey, Money money, String debtorAccount,
                     String creditorAccount, PaymentStatus status, Instant createdAt, Instant updatedAt) {
         this.id = Objects.requireNonNull(id, FIELD_ID);
+        this.idempotencyKey = Objects.requireNonNull(idempotencyKey, FIELD_IDEMPOTENCY_KEY);
         this.money = Objects.requireNonNull(money, FIELD_MONEY);
         this.debtorAccount = requireText(debtorAccount, FIELD_DEBTOR_ACCOUNT);
         this.creditorAccount = requireText(creditorAccount, FIELD_CREDITOR_ACCOUNT);
@@ -31,15 +44,25 @@ public final class Payment {
     }
 
     /** Creates a new payment in {@link PaymentStatus#PENDING}. */
-    public static Payment create(Money money, String debtorAccount, String creditorAccount, Instant now) {
-        return new Payment(PaymentId.newId(), money, debtorAccount, creditorAccount,
+    public static Payment create(IdempotencyKey idempotencyKey, Money money, String debtorAccount,
+                                 String creditorAccount, Instant now) {
+        return new Payment(PaymentId.newId(), idempotencyKey, money, debtorAccount, creditorAccount,
                 PaymentStatus.PENDING, now, now);
     }
 
     /** Rebuilds a payment from storage; does not apply creation rules such as the initial status. */
-    public static Payment restore(PaymentId id, Money money, String debtorAccount, String creditorAccount,
-                                  PaymentStatus status, Instant createdAt, Instant updatedAt) {
-        return new Payment(id, money, debtorAccount, creditorAccount, status, createdAt, updatedAt);
+    public static Payment restore(PaymentId id, IdempotencyKey idempotencyKey, Money money,
+                                  String debtorAccount, String creditorAccount, PaymentStatus status,
+                                  Instant createdAt, Instant updatedAt) {
+        return new Payment(id, idempotencyKey, money, debtorAccount, creditorAccount,
+                status, createdAt, updatedAt);
+    }
+
+    /** True if amount, currency, debtor and creditor are equal. Id, key, status and timestamps are ignored. */
+    public boolean hasSameDetailsAs(Payment other) {
+        return money.equals(other.money)
+                && debtorAccount.equals(other.debtorAccount)
+                && creditorAccount.equals(other.creditorAccount);
     }
 
     public void approve(Instant now) {
@@ -71,6 +94,10 @@ public final class Payment {
 
     public PaymentId id() {
         return id;
+    }
+
+    public IdempotencyKey idempotencyKey() {
+        return idempotencyKey;
     }
 
     public Money money() {

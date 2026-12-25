@@ -19,6 +19,7 @@ public final class DomainConstants {
     public static final String FIELD_NOW = "now";
     public static final String FIELD_DEBTOR_ACCOUNT = "Debtor account";
     public static final String FIELD_CREDITOR_ACCOUNT = "Creditor account";
+    public static final String FIELD_IDEMPOTENCY_KEY = "Idempotency key";
 
     // Error messages
     public static final String MSG_AMOUNT_NOT_POSITIVE = "Amount must be positive";
@@ -26,6 +27,8 @@ public final class DomainConstants {
     public static final String MSG_TOO_MANY_DECIMALS = "Amount %s has more than %d decimals for %s";
     public static final String MSG_UNKNOWN_CURRENCY = "Unknown currency %s";
     public static final String MSG_MUST_NOT_BE_BLANK = "%s must not be blank";
+    public static final String MSG_TOO_LONG = "%s must not be longer than %d characters";
+    public static final String MSG_NOT_VISIBLE_ASCII = "%s must contain only visible ASCII characters without spaces";
     public static final String MSG_SAME_DEBTOR_AND_CREDITOR = "Debtor and creditor account must differ";
     public static final String MSG_ILLEGAL_STATUS_TRANSITION = "Payment %s cannot go from %s to %s";
 

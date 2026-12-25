@@ -9,7 +9,11 @@ import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
 
-import static com.sourav.payments.paymentapi.adapter.in.web.WebConstants.*;
+import static com.sourav.payments.paymentapi.adapter.in.web.WebConstants.ACCOUNT_MAX_LENGTH;
+import static com.sourav.payments.paymentapi.adapter.in.web.WebConstants.AMOUNT_FRACTION_DIGITS;
+import static com.sourav.payments.paymentapi.adapter.in.web.WebConstants.AMOUNT_INTEGER_DIGITS;
+import static com.sourav.payments.paymentapi.adapter.in.web.WebConstants.CURRENCY_PATTERN;
+import static com.sourav.payments.paymentapi.adapter.in.web.WebConstants.MSG_CURRENCY_PATTERN;
 
 /** JSON body of POST /payments. Checks the request shape; business rules stay in the domain. */
 record CreatePaymentRequest(

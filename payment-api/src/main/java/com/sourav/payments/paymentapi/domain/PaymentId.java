@@ -1,6 +1,6 @@
 package com.sourav.payments.paymentapi.domain;
 
-import static com.sourav.payments.paymentapi.domain.DomainConstants.*;
+import static com.sourav.payments.paymentapi.domain.DomainConstants.FIELD_VALUE;
 
 import java.util.Objects;
 import java.util.UUID;
