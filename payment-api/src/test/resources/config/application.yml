@@ -1,4 +1,4 @@
-# Added on top of the main application.yml in every test: no Kafka broker is running, so the relay must not start.
+# Added on top of the main application.yml in every test. Most tests have no Kafka broker, so the relay must not start by itself.
 payment:
   outbox:
     relay:
