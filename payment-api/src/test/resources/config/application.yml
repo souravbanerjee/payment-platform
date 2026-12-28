@@ -1,0 +1,5 @@
+# Added on top of the main application.yml in every test: no Kafka broker is running, so the relay must not start.
+payment:
+  outbox:
+    relay:
+      enabled: false

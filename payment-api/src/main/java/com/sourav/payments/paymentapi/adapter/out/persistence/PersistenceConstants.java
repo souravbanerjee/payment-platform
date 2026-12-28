@@ -18,6 +18,7 @@ final class PersistenceConstants {
     static final String COL_AGGREGATE_TYPE = "aggregate_type";
     static final String COL_AGGREGATE_ID = "aggregate_id";
     static final String COL_EVENT_TYPE = "event_type";
+    static final String COL_PUBLISHED_AT = "published_at";
 
     static final String AGGREGATE_PAYMENT = "Payment";
     static final String EVENT_PAYMENT_CREATED = "PaymentCreated";

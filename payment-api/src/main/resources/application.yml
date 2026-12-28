@@ -17,6 +17,24 @@ spring:
   flyway:
     schemas: payment
     default-schema: payment
+  kafka:
+    producer:
+      acks: all
+      properties:
+        # A failed send must end quickly: the relay waits for it with a database transaction open.
+        max.block.ms: 5000
+        request.timeout.ms: 5000
+        delivery.timeout.ms: 10000
+        # While the broker is down, try to connect only every few seconds. The default is every 50 ms.
+        reconnect.backoff.ms: 1000
+        reconnect.backoff.max.ms: 5000
+
+payment:
+  outbox:
+    relay:
+      enabled: true
+      delay: 1s
+      batch-size: 50
 
 server:
   port: 8081
@@ -26,3 +44,8 @@ management:
     web:
       exposure:
         include: health,info
+
+logging:
+  level:
+    # Logs "Rebootstrapping" about 10 times per second at INFO while the broker is down.
+    org.apache.kafka.clients.Metadata: WARN
