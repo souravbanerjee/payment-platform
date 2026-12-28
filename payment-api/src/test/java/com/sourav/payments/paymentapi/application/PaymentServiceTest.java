@@ -1,12 +1,14 @@
 package com.sourav.payments.paymentapi.application;
 
 import com.sourav.payments.paymentapi.application.port.out.DuplicateIdempotencyKeyException;
+import com.sourav.payments.paymentapi.application.port.out.PaymentOutbox;
 import com.sourav.payments.paymentapi.application.port.out.PaymentRepository;
 import com.sourav.payments.paymentapi.domain.IdempotencyKey;
 import com.sourav.payments.paymentapi.domain.InvalidPaymentException;
 import com.sourav.payments.paymentapi.domain.Money;
 import com.sourav.payments.paymentapi.domain.Payment;
 import org.junit.jupiter.api.Test;
+import org.springframework.transaction.support.TransactionOperations;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -28,7 +30,10 @@ class PaymentServiceTest {
             new CreatePaymentCommand(KEY, BigDecimal.TEN, "EUR", "DE001", "DE002");
 
     private final PaymentRepository payments = mock(PaymentRepository.class);
-    private final PaymentService service = new PaymentService(payments);
+    private final PaymentOutbox outbox = mock(PaymentOutbox.class);
+    // Runs the callback directly; real transactions are covered by the outbox integration tests.
+    private final PaymentService service =
+            new PaymentService(payments, outbox, TransactionOperations.withoutTransaction());
 
     @Test
     void savesPaymentWithIdempotencyKeyFromCommand() {
@@ -37,6 +42,7 @@ class PaymentServiceTest {
         assertThat(result.created()).isTrue();
         assertThat(result.payment().idempotencyKey()).isEqualTo(KEY);
         then(payments).should().save(result.payment());
+        then(outbox).should().addPaymentCreated(result.payment());
     }
 
     @Test
@@ -50,6 +56,7 @@ class PaymentServiceTest {
         assertThat(result.created()).isFalse();
         assertThat(result.payment()).isSameAs(original);
         then(payments).should(never()).save(any());
+        then(outbox).shouldHaveNoInteractions();
     }
 
     @Test
@@ -61,6 +68,7 @@ class PaymentServiceTest {
         assertThatThrownBy(() -> service.createPayment(COMMAND))
                 .isInstanceOf(IdempotencyKeyReusedException.class);
         then(payments).should(never()).save(any());
+        then(outbox).shouldHaveNoInteractions();
     }
 
     @Test
@@ -71,6 +79,7 @@ class PaymentServiceTest {
 
         assertThat(result.created()).isFalse();
         assertThat(result.payment()).isSameAs(original);
+        then(outbox).shouldHaveNoInteractions();
     }
 
     @Test

@@ -102,6 +102,7 @@ class IdempotencyIntegrationTest {
                 .containsExactlyInAnyOrderElementsOf(expected);
         assertThat(responses).extracting(IdempotencyIntegrationTest::bodyOf).containsOnly(bodyOf(responses.getFirst()));
         assertThat(storedPayments()).isEqualTo(1);
+        assertThat(storedEvents()).isEqualTo(1);
     }
 
     @RepeatedTest(10)
@@ -173,6 +174,13 @@ class IdempotencyIntegrationTest {
     private Integer storedPayments() {
         return jdbc.queryForObject(
                 "SELECT count(*) FROM payment.payments WHERE idempotency_key = ?", Integer.class, key);
+    }
+
+    private Integer storedEvents() {
+        return jdbc.queryForObject("""
+                SELECT count(*) FROM payment.outbox_events
+                WHERE aggregate_id IN (SELECT id FROM payment.payments WHERE idempotency_key = ?)
+                """, Integer.class, key);
     }
 
     private BigDecimal storedAmount() {
