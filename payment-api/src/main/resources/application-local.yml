@@ -1,10 +1,11 @@
 # Local development settings (used with the "local" Spring profile).
-# Kafka connection settings are added here later.
 spring:
   datasource:
     url: jdbc:postgresql://localhost:5433/payments
     username: payments
     password: payments
+  kafka:
+    bootstrap-servers: localhost:9092
 
 logging:
   level:

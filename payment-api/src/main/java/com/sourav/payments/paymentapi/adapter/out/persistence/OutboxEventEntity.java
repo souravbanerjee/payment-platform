@@ -21,10 +21,11 @@ import static com.sourav.payments.paymentapi.adapter.out.persistence.Persistence
 import static com.sourav.payments.paymentapi.adapter.out.persistence.PersistenceConstants.COL_CREATED_AT;
 import static com.sourav.payments.paymentapi.adapter.out.persistence.PersistenceConstants.COL_EVENT_ID;
 import static com.sourav.payments.paymentapi.adapter.out.persistence.PersistenceConstants.COL_EVENT_TYPE;
+import static com.sourav.payments.paymentapi.adapter.out.persistence.PersistenceConstants.COL_PUBLISHED_AT;
 import static com.sourav.payments.paymentapi.adapter.out.persistence.PersistenceConstants.EVENT_TYPE_LENGTH;
 import static com.sourav.payments.paymentapi.adapter.out.persistence.PersistenceConstants.TABLE_OUTBOX_EVENTS;
 
-/** One event waiting to be published. The published_at column is not mapped until something publishes events. */
+/** One event in the outbox. It is waiting to be published as long as {@code publishedAt} is null. */
 @Entity
 @Table(name = TABLE_OUTBOX_EVENTS)
 @Getter(AccessLevel.PACKAGE)
@@ -55,6 +56,9 @@ class OutboxEventEntity {
     @Column(name = COL_CREATED_AT, nullable = false, updatable = false)
     private Instant createdAt;
 
+    @Column(name = COL_PUBLISHED_AT)
+    private Instant publishedAt;
+
     OutboxEventEntity(UUID eventId, String aggregateType, UUID aggregateId, String eventType,
                       String payload, Instant createdAt) {
         this.eventId = eventId;
@@ -63,5 +67,9 @@ class OutboxEventEntity {
         this.eventType = eventType;
         this.payload = payload;
         this.createdAt = createdAt;
+    }
+
+    void markPublished(Instant publishedAt) {
+        this.publishedAt = publishedAt;
     }
 }
