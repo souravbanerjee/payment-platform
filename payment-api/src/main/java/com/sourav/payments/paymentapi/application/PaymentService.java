@@ -1,6 +1,7 @@
 package com.sourav.payments.paymentapi.application;
 
 import com.sourav.payments.paymentapi.application.port.out.DuplicateIdempotencyKeyException;
+import com.sourav.payments.paymentapi.application.port.out.PaymentOutbox;
 import com.sourav.payments.paymentapi.application.port.out.PaymentRepository;
 import com.sourav.payments.paymentapi.domain.Money;
 import com.sourav.payments.paymentapi.domain.Payment;
@@ -9,6 +10,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionOperations;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -23,17 +25,21 @@ public class PaymentService {
     private static final Logger log = LoggerFactory.getLogger(PaymentService.class);
 
     private final PaymentRepository payments;
+    private final PaymentOutbox outbox;
+    private final TransactionOperations transaction;
 
-    PaymentService(PaymentRepository payments) {
+    PaymentService(PaymentRepository payments, PaymentOutbox outbox, TransactionOperations transaction) {
         this.payments = payments;
+        this.outbox = outbox;
+        this.transaction = transaction;
     }
 
     /**
      * Creates a payment, or returns the original one if the idempotency key was already used.
      *
-     * <p>Not {@code @Transactional} on purpose: each repository call runs in its own transaction.
-     * If the insert fails on a duplicate key, PostgreSQL aborts that transaction, so the original
-     * payment has to be read in a new one.
+     * <p>Not {@code @Transactional} on purpose: only the payment and its outbox event share a transaction,
+     * the lookups run in their own. If the insert fails on a duplicate key, PostgreSQL aborts that
+     * transaction, so the original payment has to be read in a new one.
      *
      * @throws IdempotencyKeyReusedException if the original payment has different details
      */
@@ -48,7 +54,11 @@ public class PaymentService {
         }
 
         try {
-            payments.save(payment);
+            // Both or neither: a stored payment always has its event.
+            transaction.executeWithoutResult(status -> {
+                payments.save(payment);
+                outbox.addPaymentCreated(payment);
+            });
         } catch (DuplicateIdempotencyKeyException e) {
             // Another request with the same key was stored after the lookup above.
             var original = payments.findByIdempotencyKey(command.idempotencyKey()).orElseThrow(() -> e);
